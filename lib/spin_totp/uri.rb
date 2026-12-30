@@ -31,6 +31,7 @@ module SpinTotp
 
     def self.validate_part(value, name)
       raise ArgumentError, "#{name} must be a non-empty String" unless value.is_a?(String)
+      raise ArgumentError, "#{name} must be valid UTF-8" unless value.valid_encoding?
 
       trimmed = value.strip
       raise ArgumentError, "#{name} must not be blank" if trimmed.empty?

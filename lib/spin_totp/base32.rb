@@ -32,7 +32,8 @@ module SpinTotp
     def self.normalize(text)
       raise ArgumentError, "secret must be a String" unless text.is_a?(String)
 
-      cleaned = text.delete(" ").upcase
+      # As bytes, so that no other letter becomes an ASCII one (`ſ` is `S` in Unicode's upper case).
+      cleaned = text.b.delete(" ").upcase.force_encoding(Encoding::UTF_8)
       body = strip_padding(cleaned)
       validate_body(body)
       body

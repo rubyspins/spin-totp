@@ -17,21 +17,19 @@ step = SpinTotp.verify(secret, code) # => matched Integer time step, or nil
 
 ## Prevent code reuse
 
-`SpinTotp.verify` returns the matched time step (`Integer`) instead of a boolean. Store it on the user record and pass it back as `after:` so a code cannot be replayed during its validity window:
+`SpinTotp.verify` returns the matched time step instead of `true`. Store it, and pass it back as `after:` to refuse a code that was already used.
+
+Two requests can arrive with the same code at the same moment, so save the step only if it is newer, in one database update. With [Spinoff](https://github.com/rubyspins/spinoff), and a `totp_last_step` column that starts at 0:
 
 ```ruby
-step = SpinTotp.verify(
-  user.totp_secret,
-  params["code"],
-  drift: 1, # steps before and after the current 30-second window (default: 1)
-  after: user.totp_last_step
-)
+step = SpinTotp.verify(user.totp_secret, params["code"].to_s.delete(" "), after: user.totp_last_step)
 
-if step
-  user.update(totp_last_step: step)
+if step && db[:users].where(id: user.id, totp_last_step: ...step).update(totp_last_step: step) == 1
   # signed in
 end
 ```
+
+Codes must be exactly the digits, so remove the space that many apps show in the middle. `drift:` is how many 30-second steps before and after now are accepted (1 by default).
 
 ## Custom parameters
 
@@ -50,14 +48,10 @@ TOTP_256.uri(secret, account: "alice@example.com", issuer: "MyApp")
 
   ```ruby
   require "road/rate_limit"
-  require "spin_totp"
 
   post "/login/totp" do
-    rate_limit "totp", to: 5, within: 60, by: pending_user.id
-    step = SpinTotp.verify(pending_user.totp_secret, params["code"], after: pending_user.totp_last_step)
-    halt 422, "Invalid code" unless step
-    pending_user.update(totp_last_step: step)
-    # complete sign-in
+    rate_limit "totp", to: 5, within: 300, by: pending_user.id
+    # verify and save the step as above
   end
   ```
 
