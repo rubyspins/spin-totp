@@ -23,4 +23,7 @@ module SpinTotp
   # Verifies a 6-digit SHA-1 TOTP code within `drift` steps of `at`, refusing steps <= `after`.
   # Returns the matched time step (Integer) or nil.
   def self.verify(secret, code, at: Time.now, drift: DEFAULT_DRIFT, after: nil) = DEFAULT.verify(secret, code, at:, drift:, after:)
+
+  # Builds an `otpauth://totp/...` provisioning URI for a QR code.
+  def self.uri(secret, account:, issuer: nil) = DEFAULT.uri(secret, account:, issuer:)
 end

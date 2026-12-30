@@ -83,3 +83,13 @@ err_digest=digest must be SHA1, SHA256, or SHA512
 err_negative_at=at must not be negative
 err_drift=drift must be a non-negative Integer
 err_bad_secret_verify=invalid base32 character
+uri_basic=otpauth://totp/Ruby%20Spins:alice%40example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Ruby%20Spins
+uri_no_issuer=otpauth://totp/alice%40example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
+uri_normalized=otpauth://totp/A%26B:alice%2Btag%40example.com?secret=GEZDGNBVGY3T&issuer=A%26B
+uri_unicode=otpauth://totp/%E3%83%AB%E3%83%93%E3%83%BC:%E8%8A%B1%E5%AD%90%40example.jp?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=%E3%83%AB%E3%83%93%E3%83%BC
+uri_custom=otpauth://totp/MyApp:alice%40example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=MyApp&algorithm=SHA256&digits=8&period=60
+err_uri_secret=invalid base32 character
+err_uri_account_blank=account must not be blank
+err_uri_account_colon=account must not contain ':'
+err_uri_issuer_blank=issuer must not be blank
+err_uri_issuer_colon=issuer must not contain ':'

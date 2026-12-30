@@ -15,6 +15,7 @@ module SpinTotp
   def self.secret: (?Integer bytes) -> String
   def self.code: (String secret, ?at: Integer | Time) -> String
   def self.verify: (String secret, untyped code, ?at: Integer | Time, ?drift: Integer, ?after: Integer?) -> Integer?
+  def self.uri: (String secret, account: String, ?issuer: String?) -> String
 
   module Base32
     ALPHABET: String
@@ -24,6 +25,14 @@ module SpinTotp
     def self.encode: (String bytes) -> String
     def self.normalize: (String text) -> String
     def self.decode: (String text) -> String
+  end
+
+  module Uri
+    HEX: String
+    UNRESERVED: String
+    UNRESERVED_BYTES: Array[bool]
+
+    def self.build: (TOTP totp, String secret, account: String, ?issuer: String?) -> String
   end
 
   class TOTP
@@ -36,6 +45,7 @@ module SpinTotp
     def initialize: (?digits: Integer, ?interval: Integer, ?digest: String) -> void
     def code: (String secret, ?at: Integer | Time) -> String
     def verify: (String secret, untyped code, ?at: Integer | Time, ?drift: Integer, ?after: Integer?) -> Integer?
+    def uri: (String secret, account: String, ?issuer: String?) -> String
 
     private
 

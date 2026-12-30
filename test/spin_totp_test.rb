@@ -113,3 +113,17 @@ puts "err_digest=#{refusal { SpinTotp::TOTP.new(digest: "MD5") }}"
 puts "err_negative_at=#{refusal { SpinTotp.code(rfc_sha1_secret, at: -1) }}"
 puts "err_drift=#{refusal { SpinTotp.verify(rfc_sha1_secret, code_step_2, at: 60, drift: -1) }}"
 puts "err_bad_secret_verify=#{refusal { SpinTotp.verify("NOT-BASE32!", "000000", at: 60) }}"
+
+# Provisioning URIs (otpauth://totp/...)
+puts "uri_basic=#{SpinTotp.uri(rfc_sha1_secret, account: "alice@example.com", issuer: "Ruby Spins")}"
+puts "uri_no_issuer=#{SpinTotp.uri(rfc_sha1_secret, account: "alice@example.com")}"
+puts "uri_normalized=#{SpinTotp.uri("gezd gnbv gy3t====", account: "alice+tag@example.com", issuer: "A&B")}"
+puts "uri_unicode=#{SpinTotp.uri(rfc_sha1_secret, account: "花子@example.jp", issuer: "ルビー")}"
+custom_totp = SpinTotp::TOTP.new(digits: 8, interval: 60, digest: "SHA256")
+puts "uri_custom=#{custom_totp.uri(rfc_sha1_secret, account: "alice@example.com", issuer: "MyApp")}"
+
+puts "err_uri_secret=#{refusal { SpinTotp.uri("BAD0!", account: "alice@example.com") }}"
+puts "err_uri_account_blank=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "   ") }}"
+puts "err_uri_account_colon=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "a:b") }}"
+puts "err_uri_issuer_blank=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "alice", issuer: " ") }}"
+puts "err_uri_issuer_colon=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "alice", issuer: "My:App") }}"

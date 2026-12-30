@@ -226,6 +226,7 @@ def consumer_script(require_spelling, const_name)
     puts "code=\#{#{const_name}.code(secret, at: 1_234_567_890)}"
     puts "step=\#{#{const_name}.verify(secret, "005924", at: 1_234_567_890).inspect}"
     puts "replay=\#{#{const_name}.verify(secret, "005924", at: 1_234_567_890, after: 41_152_263).inspect}"
+    puts "uri=\#{#{const_name}.uri(secret, account: "alice@example.com", issuer: "Ruby Spins")}"
   RUBY
 end
 

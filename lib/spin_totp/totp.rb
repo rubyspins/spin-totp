@@ -3,6 +3,7 @@
 
 require "openssl"
 require_relative "base32"
+require_relative "uri"
 
 module SpinTotp
   DEFAULT_DIGITS = 6
@@ -48,6 +49,9 @@ module SpinTotp
 
       match_window(key, input, step, drift, after)
     end
+
+    # Builds an `otpauth://totp/...` URI for QR code provisioning.
+    def uri(secret, account:, issuer: nil) = Uri.build(self, secret, account:, issuer:)
 
     private
 
