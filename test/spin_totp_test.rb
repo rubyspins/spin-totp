@@ -111,11 +111,20 @@ puts "verify_int_code=#{SpinTotp.verify(rfc_sha1_secret, 123_456, at: 60).inspec
 
 # Validation errors
 puts "err_secret_short=#{refusal { SpinTotp.secret(15) }}"
+puts "err_secret_nil=#{refusal { SpinTotp.secret(nil) }}"
+puts "err_encode_nil=#{refusal { SpinTotp::Base32.encode(nil) }}"
 puts "err_digits=#{refusal { SpinTotp::TOTP.new(digits: 5) }}"
+puts "err_digits_high=#{refusal { SpinTotp::TOTP.new(digits: 9) }}"
+puts "err_digits_nil=#{refusal { SpinTotp::TOTP.new(digits: nil) }}"
 puts "err_interval=#{refusal { SpinTotp::TOTP.new(interval: 0) }}"
+puts "err_interval_nil=#{refusal { SpinTotp::TOTP.new(interval: nil) }}"
 puts "err_digest=#{refusal { SpinTotp::TOTP.new(digest: "MD5") }}"
+puts "err_digest_nil=#{refusal { SpinTotp::TOTP.new(digest: nil) }}"
 puts "err_negative_at=#{refusal { SpinTotp.code(rfc_sha1_secret, at: -1) }}"
+puts "err_at_nil=#{refusal { SpinTotp.code(rfc_sha1_secret, at: nil) }}"
+puts "err_at_str=#{refusal { SpinTotp.code(rfc_sha1_secret, at: "60") }}"
 puts "err_drift=#{refusal { SpinTotp.verify(rfc_sha1_secret, code_step_2, at: 60, drift: -1) }}"
+puts "err_drift_nil=#{refusal { SpinTotp.verify(rfc_sha1_secret, code_step_2, at: 60, drift: nil) }}"
 puts "err_bad_secret_verify=#{refusal { SpinTotp.verify("NOT-BASE32!", "000000", at: 60) }}"
 
 # Provisioning URIs (otpauth://totp/...)
@@ -127,6 +136,7 @@ custom_totp = SpinTotp::TOTP.new(digits: 8, interval: 60, digest: "SHA256")
 puts "uri_custom=#{custom_totp.uri(rfc_sha1_secret, account: "alice@example.com", issuer: "MyApp")}"
 
 puts "err_uri_secret=#{refusal { SpinTotp.uri("BAD0!", account: "alice@example.com") }}"
+puts "err_uri_account_nil=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: nil) }}"
 puts "err_uri_account_blank=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "   ") }}"
 puts "err_uri_account_colon=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "a:b") }}"
 puts "err_uri_issuer_blank=#{refusal { SpinTotp.uri(rfc_sha1_secret, account: "alice", issuer: " ") }}"
