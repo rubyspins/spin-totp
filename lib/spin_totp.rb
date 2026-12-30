@@ -1,35 +1,30 @@
 # frozen_string_literal: true
 # strict: true
 
+require "openssl"
 require_relative "spin_totp/version"
+require_relative "spin_totp/defaults"
+require_relative "spin_totp/base32"
+require_relative "spin_totp/totp"
 
+# Time-based one-time passwords (RFC 6238) on CRuby and Spinel.
 module SpinTotp
-  @init_count = (@init_count || 0) + 1
+  DEFAULT = TOTP.new
 
-  def self.init_count = @init_count
+  # Generates a random Base32 secret (default 20 bytes / 160 bits, minimum 16 bytes / 128 bits).
+  def self.secret(bytes = DEFAULT_SECRET_BYTES)
+    raise ArgumentError, "bytes must be an Integer >= #{MIN_SECRET_BYTES}" unless bytes.is_a?(Integer) && bytes >= MIN_SECRET_BYTES
 
-  # Format a trimmed label with an exclamation mark.
-  # Raises ArgumentError when the input is nil or blank.
-  def self.label(name)
-    raise ArgumentError, "name must be a non-empty String" unless name.is_a?(String)
-
-    trimmed = name.strip
-    raise ArgumentError, "name must not be blank" if trimmed.empty?
-
-    trimmed.upcase + "!"
+    Base32.encode(OpenSSL::Random.random_bytes(bytes))
   end
 
-  # Join non-empty tokens with a separator while preserving Unicode characters.
-  def self.join_tags(tags, separator = " · ")
-    raise ArgumentError, "tags must be an Array" unless tags.is_a?(Array)
+  # Generates a 6-digit SHA-1 TOTP code (30s interval) for `secret` at `at`.
+  def self.code(secret, at: Time.now) = DEFAULT.code(secret, at:)
 
-    cleaned = []
-    tags.each do |tag|
-      next if tag.nil?
+  # Verifies a 6-digit SHA-1 TOTP code within `drift` steps of `at`, refusing steps <= `after`.
+  # Returns the matched time step (Integer) or nil.
+  def self.verify(secret, code, at: Time.now, drift: DEFAULT_DRIFT, after: nil) = DEFAULT.verify(secret, code, at:, drift:, after:)
 
-      text = tag.to_s.strip # strict: allow a tag may be any object
-      cleaned << text unless text.empty?
-    end
-    cleaned.join(separator)
-  end
+  # Builds an `otpauth://totp/...` provisioning URI for a QR code.
+  def self.uri(secret, account:, issuer: nil) = DEFAULT.uri(secret, account:, issuer:)
 end

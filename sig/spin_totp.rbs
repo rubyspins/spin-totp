@@ -1,23 +1,55 @@
 # Public signatures of SpinTotp, written by hand, and shipped in the gem.
-#
-# They describe what the code does, not what we would like it to do: a Spinel build with
-# `--rbs sig` trusts them and emits native code from them, so a wrong signature here is a
-# wrong program there. Keep them in step with lib/: bin/verify validates them with
-# `rbs -I sig validate` and builds the parity test with them under `--strict-rbs` and
-# `-DSP_RBS_CHECK`.
-#
-# A parameter the code checks itself stays typed for its callers, and the check stays in
-# the code: label still raises ArgumentError for nil, which every signed slot accepts.
+# A Spinel build with `--rbs sig` trusts them, so keep them in step with lib/:
+# bin/verify validates them with `rbs -I sig validate` and builds the parity test
+# with `--strict-rbs` and `-DSP_RBS_CHECK`.
 module SpinTotp
   VERSION: String
+  DEFAULT_DIGITS: Integer
+  DEFAULT_INTERVAL: Integer
+  DEFAULT_DIGEST: String
+  DEFAULT_DRIFT: Integer
+  DEFAULT_SECRET_BYTES: Integer
+  MIN_SECRET_BYTES: Integer
+  DEFAULT: TOTP
 
-  # How many times the library body has run (1 once loaded, whatever the require order).
-  def self.init_count: () -> Integer
+  def self.secret: (?Integer bytes) -> String
+  def self.code: (String secret, ?at: Integer | Time) -> String
+  def self.verify: (String secret, untyped code, ?at: Integer | Time, ?drift: Integer, ?after: Integer?) -> Integer?
+  def self.uri: (String secret, account: String, ?issuer: String?) -> String
 
-  # The name trimmed and upcased, with "!". Raises ArgumentError for nil or a blank name.
-  def self.label: (String name) -> String
+  module Base32
+    ALPHABET: String
+    VALID_PADDING: Array[Integer]
+    INVALID_REMAINDERS: Array[Integer]
 
-  # The non-empty tags, trimmed, joined with separator. nil tags are skipped. Raises
-  # ArgumentError unless tags is an Array.
-  def self.join_tags: (Array[untyped] tags, ?String separator) -> String
+    def self.encode: (String bytes) -> String
+    def self.normalize: (String text) -> String
+    def self.decode: (String text) -> String
+    def self.strict_decode: (String text) -> String
+  end
+
+  module Uri
+    HEX: String
+    UNRESERVED: String
+    UNRESERVED_BYTES: Array[bool]
+
+    def self.build: (TOTP totp, String secret, account: String, ?issuer: String?) -> String
+  end
+
+  class TOTP
+    DIGESTS: Array[String]
+
+    attr_reader digits: Integer
+    attr_reader interval: Integer
+    attr_reader digest: String
+
+    def initialize: (?digits: Integer, ?interval: Integer, ?digest: String) -> void
+    def code: (String secret, ?at: Integer | Time) -> String
+    def verify: (String secret, untyped code, ?at: Integer | Time, ?drift: Integer, ?after: Integer?) -> Integer?
+    def uri: (String secret, account: String, ?issuer: String?) -> String
+
+    private
+
+    def parse_time: (Integer | Time time) -> Integer
+  end
 end
