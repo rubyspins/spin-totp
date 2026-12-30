@@ -221,9 +221,11 @@ end
 def consumer_script(require_spelling, const_name)
   <<~RUBY
     require "#{require_spelling}"
+    secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
     puts "version=\#{#{const_name}::VERSION}"
-    puts "encoded=\#{#{const_name}::Base32.encode("12345678901234567890")}"
-    puts "decoded=\#{#{const_name}::Base32.decode("GEZD GNBV GY3T QOJQ")}"
+    puts "code=\#{#{const_name}.code(secret, at: 1_234_567_890)}"
+    puts "step=\#{#{const_name}.verify(secret, "005924", at: 1_234_567_890).inspect}"
+    puts "replay=\#{#{const_name}.verify(secret, "005924", at: 1_234_567_890, after: 41_152_263).inspect}"
   RUBY
 end
 

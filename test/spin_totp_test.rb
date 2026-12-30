@@ -46,3 +46,70 @@ puts "bad_len_3=#{refusal { SpinTotp::Base32.decode("AAA") }}"
 puts "bad_len_6=#{refusal { SpinTotp::Base32.decode("AAAAAA") }}"
 puts "bad_unicode=#{refusal { SpinTotp::Base32.decode("あいうえ") }}"
 puts "bad_nil=#{refusal { SpinTotp::Base32.decode(nil) }}"
+
+# RFC 6238 Appendix B test vectors (SHA1, SHA256, SHA512, 8 digits, 30s)
+rfc_sha1_secret = SpinTotp::Base32.encode("12345678901234567890")
+rfc_sha256_secret = SpinTotp::Base32.encode("12345678901234567890123456789012")
+rfc_sha512_secret = SpinTotp::Base32.encode("1234567890123456789012345678901234567890123456789012345678901234")
+totp_sha1_8 = SpinTotp::TOTP.new(digits: 8, digest: "SHA1")
+totp_sha256_8 = SpinTotp::TOTP.new(digits: 8, digest: "SHA256")
+totp_sha512_8 = SpinTotp::TOTP.new(digits: 8, digest: "SHA512")
+
+[59, 1_111_111_109, 1_111_111_111, 1_234_567_890, 2_000_000_000, 20_000_000_000].each do |ts|
+  puts "rfc_sha1_8_#{ts}=#{totp_sha1_8.code(rfc_sha1_secret, at: ts)}"
+  puts "rfc_sha256_8_#{ts}=#{totp_sha256_8.code(rfc_sha256_secret, at: ts)}"
+  puts "rfc_sha512_8_#{ts}=#{totp_sha512_8.code(rfc_sha512_secret, at: ts)}"
+end
+
+# Default 6-digit SHA-1 codes (including Time input and leading zeros)
+puts "default_59=#{SpinTotp.code(rfc_sha1_secret, at: 59)}"
+puts "default_time=#{SpinTotp.code(rfc_sha1_secret, at: Time.at(1_234_567_890))}"
+puts "default_20000000000=#{SpinTotp.code(rfc_sha1_secret, at: 20_000_000_000)}"
+
+# Secret generation properties (deterministic assertions)
+s1 = SpinTotp.secret
+s2 = SpinTotp.secret
+s32 = SpinTotp.secret(32)
+puts "secret_default_len=#{s1.bytesize}"
+puts "secret_default_bytes=#{SpinTotp::Base32.decode(s1).bytesize}"
+puts "secret_32_bytes=#{SpinTotp::Base32.decode(s32).bytesize}"
+puts "secret_distinct=#{s1 != s2}"
+puts "secret_roundtrip=#{SpinTotp.verify(s1, SpinTotp.code(s1, at: 1_700_000_000), at: 1_700_000_000)}"
+
+# Verification, drift, step 0, and replay protection (after:)
+code_step_0 = SpinTotp.code(rfc_sha1_secret, at: 0)
+code_step_1 = SpinTotp.code(rfc_sha1_secret, at: 30)
+code_step_2 = SpinTotp.code(rfc_sha1_secret, at: 60)
+code_step_3 = SpinTotp.code(rfc_sha1_secret, at: 90)
+code_step_4 = SpinTotp.code(rfc_sha1_secret, at: 120)
+
+puts "verify_step0=#{SpinTotp.verify(rfc_sha1_secret, code_step_0, at: 0).inspect}"
+puts "verify_step0_replay=#{SpinTotp.verify(rfc_sha1_secret, code_step_0, at: 0, after: 0).inspect}"
+puts "verify_step1_after0=#{SpinTotp.verify(rfc_sha1_secret, code_step_1, at: 30, after: 0).inspect}"
+
+puts "verify_exact=#{SpinTotp.verify(rfc_sha1_secret, code_step_2, at: 60, drift: 0).inspect}"
+puts "verify_drift0_prev=#{SpinTotp.verify(rfc_sha1_secret, code_step_1, at: 60, drift: 0).inspect}"
+puts "verify_drift0_next=#{SpinTotp.verify(rfc_sha1_secret, code_step_3, at: 60, drift: 0).inspect}"
+puts "verify_drift1_prev=#{SpinTotp.verify(rfc_sha1_secret, code_step_1, at: 60, drift: 1).inspect}"
+puts "verify_drift1_next=#{SpinTotp.verify(rfc_sha1_secret, code_step_3, at: 60, drift: 1).inspect}"
+puts "verify_drift1_far=#{SpinTotp.verify(rfc_sha1_secret, code_step_4, at: 60, drift: 1).inspect}"
+puts "verify_drift2_far=#{SpinTotp.verify(rfc_sha1_secret, code_step_4, at: 60, drift: 2).inspect}"
+
+puts "verify_replay_same=#{SpinTotp.verify(rfc_sha1_secret, code_step_2, at: 60, after: 2).inspect}"
+puts "verify_replay_older=#{SpinTotp.verify(rfc_sha1_secret, code_step_1, at: 60, after: 2).inspect}"
+puts "verify_after_newer=#{SpinTotp.verify(rfc_sha1_secret, code_step_3, at: 60, after: 2).inspect}"
+
+puts "verify_wrong=#{SpinTotp.verify(rfc_sha1_secret, "000000", at: 60).inspect}"
+puts "verify_short=#{SpinTotp.verify(rfc_sha1_secret, "12345", at: 60).inspect}"
+puts "verify_empty=#{SpinTotp.verify(rfc_sha1_secret, "", at: 60).inspect}"
+puts "verify_nil_code=#{SpinTotp.verify(rfc_sha1_secret, nil, at: 60).inspect}"
+puts "verify_int_code=#{SpinTotp.verify(rfc_sha1_secret, 123_456, at: 60).inspect}"
+
+# Validation errors
+puts "err_secret_short=#{refusal { SpinTotp.secret(15) }}"
+puts "err_digits=#{refusal { SpinTotp::TOTP.new(digits: 5) }}"
+puts "err_interval=#{refusal { SpinTotp::TOTP.new(interval: 0) }}"
+puts "err_digest=#{refusal { SpinTotp::TOTP.new(digest: "MD5") }}"
+puts "err_negative_at=#{refusal { SpinTotp.code(rfc_sha1_secret, at: -1) }}"
+puts "err_drift=#{refusal { SpinTotp.verify(rfc_sha1_secret, code_step_2, at: 60, drift: -1) }}"
+puts "err_bad_secret_verify=#{refusal { SpinTotp.verify("NOT-BASE32!", "000000", at: 60) }}"

@@ -56,9 +56,9 @@ module SpinTotp
     def self.validate_body(body)
       size = body.bytesize
       raise ArgumentError, "secret must not be empty" if size == 0
-      raise ArgumentError, "invalid base32 length" if INVALID_REMAINDERS.include?(size % 8)
 
       body.each_byte { |byte| char_value(byte) }
+      raise ArgumentError, "invalid base32 length" if INVALID_REMAINDERS.include?(size % 8)
     end
     private_class_method :validate_body
 

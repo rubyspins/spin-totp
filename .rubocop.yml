@@ -1,7 +1,7 @@
 inherit_gem:
   spin-lint: config/rubocop.yml
 inherit_mode:
-  merge: [Exclude]
+  merge: [Exclude, AllowedNames]
 
 # The packaging tools are scripts that run by themselves.
 Metrics:
@@ -13,3 +13,6 @@ Lint/DuplicateBranch:
 # The require spelling `gem "spin-totp"` uses.
 Naming/FileName:
   Exclude: [spin-totp.rb, lib/spin-totp.rb]
+# `at:` is the standard point-in-time keyword (matching ROTP).
+Naming/MethodParameterName:
+  AllowedNames: [at]
