@@ -25,6 +25,7 @@ module SpinTotp
     def self.encode: (String bytes) -> String
     def self.normalize: (String text) -> String
     def self.decode: (String text) -> String
+    def self.strict_decode: (String text) -> String
   end
 
   module Uri

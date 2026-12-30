@@ -46,6 +46,10 @@ puts "bad_len_3=#{refusal { SpinTotp::Base32.decode("AAA") }}"
 puts "bad_len_6=#{refusal { SpinTotp::Base32.decode("AAAAAA") }}"
 puts "bad_unicode=#{refusal { SpinTotp::Base32.decode("あいうえ") }}"
 puts "bad_nil=#{refusal { SpinTotp::Base32.decode(nil) }}"
+puts "strict_ok=#{SpinTotp::Base32.strict_decode("MY")}"
+puts "nonstrict_trailing=#{SpinTotp::Base32.decode("MZ")}"
+puts "strict_trailing_2=#{refusal { SpinTotp::Base32.strict_decode("MZ") }}"
+puts "strict_trailing_1=#{refusal { SpinTotp::Base32.strict_decode("MZXW7===") }}"
 
 # RFC 6238 Appendix B test vectors (SHA1, SHA256, SHA512, 8 digits, 30s)
 rfc_sha1_secret = SpinTotp::Base32.encode("12345678901234567890")

@@ -41,6 +41,13 @@ module SpinTotp
     # Decodes a Base32 string into binary bytes. Raises ArgumentError on bad Base32.
     def self.decode(text) = decode_normalized(normalize(text))
 
+    # Decodes canonical RFC 4648 Base32, also refusing non-zero unused trailing bits.
+    def self.strict_decode(text)
+      body = normalize(text)
+      validate_trailing_bits(body)
+      decode_normalized(body)
+    end
+
     def self.strip_padding(cleaned)
       eq = cleaned.byteindex("=")
       return cleaned if eq.nil?
@@ -61,6 +68,16 @@ module SpinTotp
       raise ArgumentError, "invalid base32 length" if INVALID_REMAINDERS.include?(size % 8)
     end
     private_class_method :validate_body
+
+    def self.validate_trailing_bits(body)
+      rem = body.bytesize % 8
+      return if rem == 0
+
+      unused = (rem * 5) % 8
+      last = char_value(body.getbyte(body.bytesize - 1) || 0)
+      raise ArgumentError, "invalid base32 trailing bits" unless (last & ((1 << unused) - 1)) == 0
+    end
+    private_class_method :validate_trailing_bits
 
     def self.decode_normalized(body)
       bytes = []
