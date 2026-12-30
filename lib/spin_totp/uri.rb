@@ -2,6 +2,7 @@
 # strict: true
 
 require_relative "base32"
+require_relative "defaults"
 
 module SpinTotp
   # Builds Google Authenticator Key URI Format (`otpauth://totp/...`) addresses.

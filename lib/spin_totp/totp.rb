@@ -3,16 +3,10 @@
 
 require "openssl"
 require_relative "base32"
+require_relative "defaults"
 require_relative "uri"
 
 module SpinTotp
-  DEFAULT_DIGITS = 6
-  DEFAULT_INTERVAL = 30
-  DEFAULT_DIGEST = "SHA1"
-  DEFAULT_DRIFT = 1
-  DEFAULT_SECRET_BYTES = 20
-  MIN_SECRET_BYTES = 16
-
   # RFC 6238 Time-Based One-Time Password generator and verifier.
   class TOTP
     DIGESTS = %w[SHA1 SHA256 SHA512].freeze

@@ -3,6 +3,7 @@
 
 require "openssl"
 require_relative "spin_totp/version"
+require_relative "spin_totp/defaults"
 require_relative "spin_totp/base32"
 require_relative "spin_totp/totp"
 
